@@ -238,24 +238,37 @@ body{font-family:'Nunito',system-ui,sans-serif;color:var(--ink);-webkit-text-siz
 .pp .about-s{font-size:14px;color:var(--muted);line-height:1.5;margin-top:4px}
 
 /* =====================  POP-UPS  ===================== */
-/* Remote Falcon shows one of these for a few seconds. position:fixed keeps it on screen wherever the viewer has scrolled. */
-/* The dimmed backdrop catches every tap, so a tap meant to close the pop-up never requests a song.
-   Tapping anywhere on the pop-up gives it focus, which fades it out (no script needed).
-   Buttons inside the location help keep working: tapping them focuses the button, not the pop-up.
-   If a phone doesn't support this, Remote Falcon still hides the pop-up after a few seconds. */
-.pp .pop{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(20,14,30,.6);
-  cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent;opacity:1;transform:none;transition:opacity .2s ease,transform 0s linear 0s}
-/* Fade out, then slide the (invisible) backdrop off screen so the page is usable again.
-   It must stay rendered (not hidden) or the browser drops focus and the pop-up would come back. */
-.pp .pop:focus{opacity:0;transform:translateY(200vh);transition:opacity .2s ease,transform 0s linear .22s}
-.pp .pop-card{position:relative;width:100%;max-width:300px;background:#fff;border-radius:22px;border-top:10px solid var(--pumpkin);padding:20px;text-align:center;color:var(--ink);box-shadow:0 14px 30px rgba(20,14,30,.4);animation:popin .25s ease-out}
-.pp .pop-icon{width:46px;height:46px;border-radius:50%;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;background:var(--peach)}
-.pp .pop-t{font-family:'Jolly Lodger',cursive;font-size:34px;color:var(--orange-text);line-height:1}
-.pp .pop-s{font-size:14px;color:var(--muted);margin-top:6px;line-height:1.4}
-.pp .pop-hint{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#a39aa8;margin-top:12px}
+/* Remote Falcon shows one of these for about 6 seconds, then hides it on its own. Nothing to tap to close it.
+   They never block the page: viewers can keep scrolling and tapping songs while one shows.
+   The glowing night card slides up from the bottom of the screen.
+   The pop-up area is the screen height measured with the browser's toolbars showing (100svh), pinned to the top.
+   On iPhones the bottom toolbar can shrink away and Safari paints over that strip; measuring from the top
+   keeps the message above it either way. Older browsers without svh use 100vh. */
+.pp .pop{position:fixed;left:0;right:0;top:0;height:100vh;height:100svh;box-sizing:border-box;display:flex;align-items:flex-end;justify-content:center;padding:0 14px 16px;z-index:2147483000;pointer-events:none}
+.pp .pop-card{position:relative;width:auto;min-width:min(100%,260px);max-width:480px;max-height:calc(100vh - 48px);max-height:calc(100svh - 48px);overflow:auto;box-sizing:border-box;pointer-events:auto;text-align:left}
+.pp .pop-icon{position:absolute;left:14px;width:46px;height:46px;margin:0;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.pp .pop-icon svg{stroke:#fff}
+/* the box sizes to its text (up to the max width), and the text never leaves one word alone on the last line */
+.pp .pop-t,.pp .pop-s{text-wrap:pretty}
+.pp .pop-card{color:#fff;background:var(--night);border:3px solid var(--pumpkin);border-radius:20px;padding:16px 16px 15px 76px;
+  box-shadow:0 0 0 4px rgba(232,102,26,.22),0 0 30px rgba(232,102,26,.45),0 16px 34px rgba(20,14,30,.5);animation:pp-up .5s cubic-bezier(.2,1.35,.4,1)}
+/* a few bats in the top corner */
+.pp .pop-card::after{content:"";position:absolute;right:12px;top:8px;width:72px;height:27px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2080%2030%22%3E%3Cg%20fill%3D%22%23e8661a%22%20opacity%3D%22.9%22%3E%3Cpath%20transform%3D%22translate%2814%2014%29%20scale%28.8%29%22%20d%3D%22M0%202C-3-2-6-3-8-1C-10-4-13-4-14-1C-11-1-9%201-8%204C-6%202-3%202%200%205C3%202%206%202%208%204C9%201%2011-1%2014-1C13-4%2010-4%208-1C6-3%203-2%200%202Z%22/%3E%3Cpath%20transform%3D%22translate%2844%208%29%20scale%28.55%29%22%20d%3D%22M0%202C-3-2-6-3-8-1C-10-4-13-4-14-1C-11-1-9%201-8%204C-6%202-3%202%200%205C3%202%206%202%208%204C9%201%2011-1%2014-1C13-4%2010-4%208-1C6-3%203-2%200%202Z%22/%3E%3Cpath%20transform%3D%22translate%2866%2018%29%20scale%28.65%29%22%20d%3D%22M0%202C-3-2-6-3-8-1C-10-4-13-4-14-1C-11-1-9%201-8%204C-6%202-3%202%200%205C3%202%206%202%208%204C9%201%2011-1%2014-1C13-4%2010-4%208-1C6-3%203-2%200%202Z%22/%3E%3C/g%3E%3C/svg%3E") no-repeat center/contain}
+.pp .pop-icon{top:13px;background:var(--pumpkin);box-shadow:0 0 0 3px var(--night),0 0 0 5px var(--gold)}
+.pp .pop-t{font-family:'Jolly Lodger',cursive;font-size:30px;color:var(--pumpkin);line-height:1.1;padding-right:66px}
+.pp .pop-s{font-size:13px;color:#e6dff0;line-height:1.4}
+/* Location help: Remote Falcon fills {RETRY_LOCATION_INLINE} itself. Usually it's just an "Enable location" button,
+   shown without a box; inside apps like Facebook it adds a short note and a "Copy link" button in a box. */
 .pp .pop-card .retry-inline:empty{display:none}
 .pp .pop-card .rf-location-notice{margin-top:12px;text-align:left}
-@keyframes popin{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+.pp .pop-card .rf-location-notice:not(:has(.rf-location-notice__heading)){background:none;border:0;padding:0}
+.pp .pop-card .rf-location-notice__subline,.pp .pop-card .rf-location-notice__steps,.pp .pop-card .rf-location-notice__footer{margin-bottom:12px}
+.pp .pop-card .rf-location-notice > :last-child{margin-bottom:0}
+/* the location box (when it has text) runs the full width of the card, under the icon too */
+.pp .pop-card .rf-location-notice:has(.rf-location-notice__heading){margin:14px 0 0 -60px}
+.pp .pop-card .rf-location-notice{color:var(--ink)}
+.pp .pop-card .rf-location-notice:not(:has(.rf-location-notice__heading)) .rf-location-notice__button{background:var(--pumpkin)!important}
+@keyframes pp-up{from{transform:translateY(160%) rotate(-3deg)}to{transform:none}}
 
 /* =====================  SCREEN SIZES  ===================== */
 /* Narrow phones: stack "Tune to" above the station so Listen online stays on the same line. */
@@ -272,7 +285,7 @@ body{font-family:'Nunito',system-ui,sans-serif;color:var(--ink);-webkit-text-siz
 @media (orientation:landscape) and (max-height:500px){
   .pp .scene{width:min(100%,300px)}
 }
-@media (prefers-reduced-motion:reduce){.pp .pop-card{animation:none}}
+@media (prefers-reduced-motion:reduce){.pp .pop-card,.pp .pop::before,.pp .pop::after{animation:none}}
 </style>
 
 <div class="pp">
@@ -466,55 +479,45 @@ body{font-family:'Nunito',system-ui,sans-serif;color:var(--ink);-webkit-text-siz
   <!-- =====================  POP-UPS  =====================
        EDIT: POP-UPS — change the wording inside .pop-t (headline) and .pop-s (message).
        Keep each id="…" exactly as written and keep style="display: none" right after it. -->
-  <div id="requestSuccessful" style="display: none"><div class="pop pop-ok" tabindex="0" aria-label="Close message"><div class="pop-card" role="status" aria-live="polite">
+  <div id="requestSuccessful" style="display: none"><div class="pop pop-ok"><div class="pop-card" role="status" aria-live="polite">
     <div class="pop-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#d9560f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></div>
-    <div class="pop-t">You're in line!</div><div class="pop-s">Your song will play soon. Happy Halloween!</div>
-    <div class="pop-hint">Tap to close</div></div></div></div>
+    <div class="pop-t">You're in line!</div><div class="pop-s">Your song will play soon. Happy Halloween!</div></div></div></div>
 
-  <div id="requestPlaying" style="display: none"><div class="pop" tabindex="0" aria-label="Close message"><div class="pop-card" role="status" aria-live="polite">
+  <div id="requestPlaying" style="display: none"><div class="pop"><div class="pop-card" role="status" aria-live="polite">
     <div class="pop-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="#d9560f" aria-hidden="true"><path d="m12 2 2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z"/></svg></div>
-    <div class="pop-t">Great pick!</div><div class="pop-s">That song is already playing or coming up next.</div>
-    <div class="pop-hint">Tap to close</div></div></div></div>
+    <div class="pop-t">Great pick!</div><div class="pop-s">That song is already playing or coming up next.</div></div></div></div>
 
-  <div id="queueFull" style="display: none"><div class="pop" tabindex="0" aria-label="Close message"><div class="pop-card" role="status" aria-live="polite">
+  <div id="queueFull" style="display: none"><div class="pop"><div class="pop-card" role="status" aria-live="polite">
     <div class="pop-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#d9560f" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></div>
-    <div class="pop-t">The line is full</div><div class="pop-s">Please try again after the next song.</div>
-    <div class="pop-hint">Tap to close</div></div></div></div>
+    <div class="pop-t">The line is full</div><div class="pop-s">Please try again after the next song.</div></div></div></div>
 
-  <div id="alreadyRequested" style="display: none"><div class="pop" tabindex="0" aria-label="Close message"><div class="pop-card" role="status" aria-live="polite">
+  <div id="alreadyRequested" style="display: none"><div class="pop"><div class="pop-card" role="status" aria-live="polite">
     <div class="pop-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#d9560f" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
-    <div class="pop-t">One at a time!</div><div class="pop-s">You can request another song after this one plays.</div>
-    <div class="pop-hint">Tap to close</div></div></div></div>
+    <div class="pop-t">One at a time!</div><div class="pop-s">You can request another song after this one plays.</div></div></div></div>
 
-  <div id="alreadyVoted" style="display: none"><div class="pop" tabindex="0" aria-label="Close message"><div class="pop-card" role="status" aria-live="polite">
+  <div id="alreadyVoted" style="display: none"><div class="pop"><div class="pop-card" role="status" aria-live="polite">
     <div class="pop-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#d9560f" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
-    <div class="pop-t">You've already voted</div><div class="pop-s">Vote again when the next song starts.</div>
-    <div class="pop-hint">Tap to close</div></div></div></div>
+    <div class="pop-t">You've already voted</div><div class="pop-s">Vote again when the next song starts.</div></div></div></div>
 
-  <div id="sequenceUnavailable" style="display: none"><div class="pop" tabindex="0" aria-label="Close message"><div class="pop-card" role="status" aria-live="polite">
+  <div id="sequenceUnavailable" style="display: none"><div class="pop"><div class="pop-card" role="status" aria-live="polite">
     <div class="pop-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#d9560f" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></div>
-    <div class="pop-t">That song is resting</div><div class="pop-s">It'll be back soon — pick another favorite!</div>
-    <div class="pop-hint">Tap to close</div></div></div></div>
+    <div class="pop-t">That song is resting</div><div class="pop-s">It'll be back soon — pick another favorite!</div></div></div></div>
 
-  <div id="dailyVoteLimitReached" style="display: none"><div class="pop" tabindex="0" aria-label="Close message"><div class="pop-card" role="status" aria-live="polite">
+  <div id="dailyVoteLimitReached" style="display: none"><div class="pop"><div class="pop-card" role="status" aria-live="polite">
     <div class="pop-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="#d9560f" aria-hidden="true"><path d="m12 2 2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z"/></svg></div>
-    <div class="pop-t">That's all your votes for tonight</div><div class="pop-s">Thanks for playing along!</div>
-    <div class="pop-hint">Tap to close</div></div></div></div>
+    <div class="pop-t">That's all your votes for tonight</div><div class="pop-s">Thanks for playing along!</div></div></div></div>
 
-  <div id="invalidLocation" style="display: none"><div class="pop" tabindex="0" aria-label="Close message"><div class="pop-card" role="status" aria-live="polite">
+  <div id="invalidLocation" style="display: none"><div class="pop"><div class="pop-card" role="status" aria-live="polite">
     <div class="pop-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#d9560f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="10" r="2.5"/></svg></div>
     <div class="pop-t">We couldn't confirm you're nearby</div><div class="pop-s">Please allow location so we know you're at the show.</div>
-    <div class="retry-inline">{RETRY_LOCATION_INLINE}</div>
-    <div class="pop-hint">Tap to close</div></div></div></div>
+    <div class="retry-inline">{RETRY_LOCATION_INLINE}</div></div></div></div>
 
-  <div id="invalidLocationCode" style="display: none"><div class="pop" tabindex="0" aria-label="Close message"><div class="pop-card" role="status" aria-live="polite">
+  <div id="invalidLocationCode" style="display: none"><div class="pop"><div class="pop-card" role="status" aria-live="polite">
     <div class="pop-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#d9560f" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
-    <div class="pop-t">That code didn't work</div><div class="pop-s">Check the code on our sign and try again.</div>
-    <div class="pop-hint">Tap to close</div></div></div></div>
+    <div class="pop-t">That code didn't work</div><div class="pop-s">Check the code on our sign and try again.</div></div></div></div>
 
-  <div id="requestFailed" style="display: none"><div class="pop" tabindex="0" aria-label="Close message"><div class="pop-card" role="status" aria-live="polite">
+  <div id="requestFailed" style="display: none"><div class="pop"><div class="pop-card" role="status" aria-live="polite">
     <div class="pop-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#d9560f" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg></div>
-    <div class="pop-t">Something went wrong</div><div class="pop-s">Please try again in a moment.</div>
-    <div class="pop-hint">Tap to close</div></div></div></div>
+    <div class="pop-t">Something went wrong</div><div class="pop-s">Please try again in a moment.</div></div></div></div>
 
 </div>
